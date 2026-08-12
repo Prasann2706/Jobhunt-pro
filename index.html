@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JobHunt Pro — Application Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">JH</span>
+      <div class="brand-text">
+        <span class="brand-name">JobHunt Pro</span>
+        <span class="brand-sub">Application Command Center</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="dashboard">
+        <span class="nav-ico">◱</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="applications">
+        <span class="nav-ico">☰</span> Applications
+      </button>
+      <button class="nav-item" data-view="deadlines">
+        <span class="nav-ico">◷</span> Deadlines
+      </button>
+      <button class="nav-item" data-view="matcher">
+        <span class="nav-ico">◈</span> Resume Matcher
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="exportBtn" class="ghost-btn">Export data (.json)</button>
+      <button id="seedBtn" class="ghost-btn">Load sample data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section id="view-dashboard" class="view is-active">
+      <header class="view-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="muted">Your job search, at a glance.</p>
+        </div>
+        <button class="primary-btn" data-open-modal>+ New Application</button>
+      </header>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="panel-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Pipeline</h2>
+            <span class="muted small">Applied → Screening → Interview → Offer</span>
+          </div>
+          <div id="funnel" class="funnel"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Status split</h2></div>
+          <canvas id="statusChart" height="220"></canvas>
+        </div>
+
+        <div class="panel panel-wide">
+          <div class="panel-head"><h2>Applications over time</h2></div>
+          <canvas id="timeChart" height="180"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== APPLICATIONS ===================== -->
+    <section id="view-applications" class="view">
+      <header class="view-head">
+        <div>
+          <h1>Applications</h1>
+          <p class="muted">Every company you've applied to, in one place.</p>
+        </div>
+        <button class="primary-btn" data-open-modal>+ New Application</button>
+      </header>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search company, role, or notes…" />
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="Applied">Applied</option>
+          <option value="Screening">Screening</option>
+          <option value="Interview">Interview</option>
+          <option value="Offer">Offer</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <select id="sortSelect">
+          <option value="dateDesc">Newest first</option>
+          <option value="dateAsc">Oldest first</option>
+          <option value="company">Company A–Z</option>
+          <option value="deadline">Deadline soonest</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Next date</th>
+              <th>Source</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="appTableBody"></tbody>
+        </table>
+        <p id="emptyState" class="empty-state" hidden>No applications yet — add your first one to get started.</p>
+      </div>
+    </section>
+
+    <!-- ===================== DEADLINES ===================== -->
+    <section id="view-deadlines" class="view">
+      <header class="view-head">
+        <div>
+          <h1>Deadlines &amp; Interviews</h1>
+          <p class="muted">What needs your attention next.</p>
+        </div>
+      </header>
+      <div id="deadlineList" class="deadline-list"></div>
+    </section>
+
+    <!-- ===================== MATCHER ===================== -->
+    <section id="view-matcher" class="view">
+      <header class="view-head">
+        <div>
+          <h1>Resume ↔ JD Skill Matcher</h1>
+          <p class="muted">Paste a job description and your resume text to see keyword overlap.</p>
+        </div>
+      </header>
+
+      <div class="matcher-grid">
+        <div class="panel">
+          <label class="field-label">Job description</label>
+          <textarea id="jdInput" placeholder="Paste the job description here…"></textarea>
+        </div>
+        <div class="panel">
+          <label class="field-label">Your resume text</label>
+          <textarea id="resumeInput" placeholder="Paste your resume text here…"></textarea>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="matchBtn">Analyze match</button>
+
+      <div id="matchResults" class="match-results" hidden>
+        <div class="panel score-panel">
+          <div class="score-ring" id="scoreRing">
+            <span id="scoreValue">0%</span>
+          </div>
+          <div>
+            <h2>Match score</h2>
+            <p class="muted" id="scoreCopy"></p>
+          </div>
+        </div>
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>Matched skills</h2></div>
+            <div id="matchedTags" class="tag-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Missing from resume</h2></div>
+            <div id="missingTags" class="tag-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== MODAL ===================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">New application</h2>
+      <button class="icon-btn" id="closeModal">✕</button>
+    </div>
+    <form id="appForm">
+      <input type="hidden" id="appId" />
+      <div class="form-grid">
+        <div class="field">
+          <label>Company *</label>
+          <input type="text" id="fCompany" required />
+        </div>
+        <div class="field">
+          <label>Role *</label>
+          <input type="text" id="fRole" required />
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="fStatus">
+            <option>Applied</option>
+            <option>Screening</option>
+            <option>Interview</option>
+            <option>Offer</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Source</label>
+          <input type="text" id="fSource" placeholder="Campus drive, LinkedIn, referral…" />
+        </div>
+        <div class="field">
+          <label>Applied date</label>
+          <input type="date" id="fAppliedDate" />
+        </div>
+        <div class="field">
+          <label>Next interview / deadline</label>
+          <input type="date" id="fNextDate" />
+        </div>
+        <div class="field field-wide">
+          <label>Job description / skills required</label>
+          <textarea id="fJD" placeholder="Paste JD text — used by the Resume Matcher"></textarea>
+        </div>
+        <div class="field field-wide">
+          <label>Notes</label>
+          <textarea id="fNotes" placeholder="Recruiter contact, rounds, prep notes…"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="deleteBtn" hidden>Delete</button>
+        <div class="spacer"></div>
+        <button type="button" class="ghost-btn" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary-btn">Save application</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/matcher.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
